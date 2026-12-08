@@ -109,6 +109,5 @@ python smoke_test.py --recreate-database
 - **9.4.3** Nginx 将浏览器的 HTTP 请求转发给应用服务器，接口返回 JSON。
 - **9.7.1、9.7.2** 查询值和写入参数经 JDBC 绑定，浏览器用 `textContent` 渲染数据，写接口校验媒体类型。课程版使用预置演示读者并在本机运行。若扩展为多人使用，可增加应用身份认证、借阅权限与数据库最小权限账号。
 
-实验报告可从本页取材，分别说明项目功能、需求、总体设计、关系模型与关键事务、测试记录和部署步骤。测试和部署部分可以记录实际 `docker compose ps`、SQL 版本与记录输出、借阅前后截图，以及重建容器后数据仍在的结果。
 
 参考：[openGauss 官方镜像](https://hub.docker.com/r/opengauss/opengauss) · [openGauss JDBC 连接](https://docs.opengauss.org/en/docs/6.0.0/docs/DeveloperGuide/connecting-to-a-database-JDBC.html) · [Docker Compose 启动顺序](https://docs.docker.com/compose/how-tos/startup-order/)
