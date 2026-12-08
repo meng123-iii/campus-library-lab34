@@ -1,0 +1,60 @@
+name: campus-library-lab34
+
+services:
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "6", "-O", "/dev/null", "http://127.0.0.1/api/health"]
+      interval: 15s
+      timeout: 8s
+      retries: 4
+      start_period: 5s
+    networks: [presentation]
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/postgres?connectTimeout=5&socketTimeout=15
+      DB_USER: gaussdb
+      DB_PASSWORD: ${DB_PASSWORD:?在 .env 中配置 DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "java", "-cp", "/app/classes", "library.HealthProbe"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
+    networks: [presentation, database]
+    restart: unless-stopped
+
+  db:
+    image: ${OPENGAUSS_IMAGE:-opengauss/opengauss:7.0.0-RC3.B025}
+    privileged: true
+    environment:
+      GS_PASSWORD: ${DB_PASSWORD:?在 .env 中配置 DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/opengauss/data
+    healthcheck:
+      test: ["CMD-SHELL", "gsql -d postgres -h 127.0.0.1 -U gaussdb -W \"$$GS_PASSWORD\" -Atc 'SELECT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 35s
+    networks: [database]
+    restart: unless-stopped
+
+networks:
+  presentation:
+  database:
+    internal: true
+
+volumes:
+  db-data:

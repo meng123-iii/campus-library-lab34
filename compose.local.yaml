@@ -1,0 +1,14 @@
+services:
+  web:
+    build: !reset null
+    image: codex-lab34-nginx-check:local
+    pull_policy: never
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80 && printf 'GET /api/health HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && read -r line <&3 && grep -q '200 OK' <<< \"$$line\""]
+  api:
+    build: !reset null
+    image: codex-lab34-java-check:local
+    pull_policy: never
+  db:
+    image: codex-lab34-opengauss-check:local
+    pull_policy: never

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>阅栈 · 校园图书借阅台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#catalog" aria-label="阅栈，前往图书目录">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span><strong>阅栈</strong><small>校园图书借阅台</small></span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="#catalog" data-view="catalog"><span class="nav-icon catalog-icon" aria-hidden="true"></span>图书目录</a>
+      <a href="#loans" data-view="loans"><span class="nav-icon loans-icon" aria-hidden="true"></span>借阅记录</a>
+    </nav>
+    <div class="sidebar-foot">数据库系统原理<br><span>实验 34</span></div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <div>阅栈 <span class="slash">/</span> <strong id="crumb">图书目录</strong></div>
+      <button id="health" class="health" type="button" title="重新检查数据库连接">
+        <span class="health-dot" aria-hidden="true"></span><span id="health-label">检查数据库</span>
+      </button>
+    </header>
+    <div class="content">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-body">
+          <h1 id="page-title">校园图书借阅台</h1>
+          <p>查询馆藏，登记借阅与归还。</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <span class="art-halo"></span>
+          <span class="art-book art-book-one"></span>
+          <span class="art-book art-book-two"></span>
+          <span class="art-book art-book-three"></span>
+          <span class="art-shelf"></span>
+        </div>
+      </section>
+      <dl class="stats" aria-label="馆藏统计">
+        <div><dt>馆藏种类</dt><dd><span id="stat-titles">—</span><small>种</small></dd></div>
+        <div><dt>可借库存</dt><dd><span id="stat-available">—</span><small>册</small></dd></div>
+        <div><dt>当前借出</dt><dd><span id="stat-borrowed">—</span><small>册</small></dd></div>
+      </dl>
+
+      <section class="panel" id="catalog" aria-labelledby="catalog-heading">
+        <div class="panel-heading">
+          <div><h2 id="catalog-heading">图书目录</h2><p id="catalog-count" aria-live="polite"></p></div>
+          <form class="filters" id="catalog-filters" role="search" aria-label="筛选馆藏">
+            <label class="search">
+              <span class="search-icon" aria-hidden="true"></span>
+              <span class="sr-only">搜索书名或作者</span>
+              <input type="search" id="query" placeholder="搜索书名或作者" maxlength="100" autocomplete="off">
+            </label>
+            <label><span class="sr-only">图书分类</span>
+              <select id="category"><option value="">全部分类</option></select>
+            </label>
+            <label class="toggle"><input type="checkbox" id="available"> 仅看可借</label>
+          </form>
+        </div>
+        <div class="table-wrap">
+          <table aria-label="图书目录">
+            <thead><tr><th scope="col">图书</th><th scope="col">分类</th><th scope="col">库存</th><th scope="col">状态</th><th scope="col" class="row-action">操作</th></tr></thead>
+            <tbody id="book-rows"><tr><td colspan="5" class="table-message">正在读取馆藏…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="loans" aria-labelledby="loans-heading" hidden>
+        <div class="panel-heading">
+          <div><h2 id="loans-heading">借阅记录</h2><p id="loan-count" aria-live="polite"></p></div>
+          <label><span class="sr-only">借阅状态</span>
+            <select id="loan-status">
+              <option value="all">全部状态</option>
+              <option value="active">借阅中（含逾期）</option>
+              <option value="overdue">已逾期</option>
+              <option value="returned">已归还</option>
+            </select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table aria-label="借阅记录">
+            <thead><tr><th scope="col">图书</th><th scope="col">读者</th><th scope="col">借出日</th><th scope="col">应还日</th><th scope="col">状态</th><th scope="col" class="row-action">操作</th></tr></thead>
+            <tbody id="loan-rows"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="action-dialog" aria-labelledby="action-title">
+    <form id="action-form">
+      <h2 id="action-title"></h2>
+      <p id="action-description"></p>
+      <label id="reader-field">选择读者
+        <select id="reader-select" required><option value="">正在读取读者…</option></select>
+      </label>
+      <p id="action-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" class="button-secondary" id="action-cancel">取消</button>
+        <button type="submit" class="button-primary" id="action-submit"></button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
